@@ -26,6 +26,7 @@ how the reactor is started up.
 | `cstr_nonisothermal.py` | Adds an energy balance and Arrhenius kinetics (`k` depends on temperature). Shows reactor "ignition" behavior — a concentration overshoot as the reactor heats up and the reaction accelerates. |
 | `explore_multiplicity.py` | Searches parameter space (activation energy, baseline rate, cooling strength) for combinations that produce **three** steady states instead of one. |
 | `cstr_multiplicity.py` | Full analysis using the parameters found above: plots the heat-generation/heat-removal curves, classifies each steady state as stable/unstable, and runs time-domain simulations from multiple starting temperatures to demonstrate the reactor actually settling into different final states. |
+| `cstr_hysteresis.py` | Slowly ramps the coolant temperature `Tc` up and back down and traces the resulting ignition/extinction hysteresis loop, validated against independently root-found bifurcation (fold) points. |
 
 ## 1. Basic isothermal CSTR
 
@@ -75,6 +76,28 @@ the high/hot state.
 
 ![Multiple trajectories](cstr_multiplicity_trajectories.png)
 
+## 4. Hysteresis loop (ignition/extinction vs. coolant temperature)
+
+Rather than fixing all parameters and varying the starting condition,
+`cstr_hysteresis.py` fixes the starting condition and slowly ramps the
+coolant temperature `Tc` itself — first up, then back down. `Tc` shifts the
+heat-removal line `R(T)`, so as it rises the reactor tracks the low branch
+until that branch disappears and the reactor **ignites** to the high branch;
+as `Tc` falls again, the reactor tracks the high branch until *it*
+disappears and the reactor **extinguishes** back to the low branch. Because
+the ignition and extinction happen at different `Tc`, the T-vs-Tc path
+traces a hysteresis loop instead of retracing itself.
+
+The two jump points are independently cross-checked against fold
+(bifurcation) points found by root-finding `G(T) = R(T, Tc)` over a grid of
+`Tc` — no time integration involved. The dynamic ramp jumps essentially
+coincide with those folds, with a small, expected overshoot that shrinks as
+the ramp is slowed further (a finite-rate ramp always lags the quasi-static
+path a little).
+
+![Hysteresis loop](cstr_hysteresis_loop.png)
+![Hysteresis time series](cstr_hysteresis_timeseries.png)
+
 ## Running it
 
 ```
@@ -83,6 +106,7 @@ python cstr.py
 python cstr_nonisothermal.py
 python explore_multiplicity.py
 python cstr_multiplicity.py
+python cstr_hysteresis.py
 ```
 
 Each script prints a validation check to the console and saves its plot(s)
@@ -90,7 +114,5 @@ as a PNG in the project folder.
 
 ## Possible extensions
 
-- Trace the full hysteresis loop by slowly ramping the cooling temperature
-  up and down.
 - Add a feedback controller to hold the reactor at a target temperature.
 - Replace the first-order kinetics with a more realistic rate law.
